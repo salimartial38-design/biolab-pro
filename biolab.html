@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MS BioLab Pro</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #eef4f7;
+    color: #0b3d5c;
+  }
+  .entete {
+    background-color: #0b6e8c;
+    color: white;
+    padding: 18px 20px;
+  }
+  .entete h1 { margin: 0; font-size: 22px; }
+  .entete p { margin: 4px 0 0; font-size: 13px; color: #d7ecf5; }
+
+  .conteneur { padding: 16px; max-width: 500px; margin: 0 auto; }
+
+  .carte {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid #dbe7ec;
+  }
+
+  h2 { font-size: 18px; margin-top: 0; }
+
+  label { display: block; font-size: 13px; margin: 10px 0 4px; }
+  input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #c3d6de;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  input:focus { outline: none; border-color: #0b6e8c; }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 10px;
+    background-color: #0b6e8c;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+  }
+  button.secondaire {
+    background: white;
+    color: #0b6e8c;
+    border: 1px solid #0b6e8c;
+  }
+
+  .menu {
+    display: flex;
+    background: #0b3d5c;
+  }
+  .menu button {
+    flex: 1;
+    background: transparent;
+    border-radius: 0;
+    padding: 12px 6px;
+    font-size: 13px;
+    font-weight: normal;
+    margin: 0;
+  }
+  .menu button.actif { background: #14567a; font-weight: bold; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e3edf1; }
+  th { background: #0b3d5c; color: white; }
+  tr:nth-child(even) { background: #f6fafb; }
+
+  .cachee { display: none; }
+  .message { font-size: 13px; margin-top: 8px; }
+  .message.erreur { color: #b00020; }
+  .message.succes { color: #0a7d2c; }
+
+  .stat-ligne { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== ECRAN DE CONNEXION ===================== -->
+<div id="ecranConnexion" class="conteneur">
+  <div class="carte" style="text-align:center; margin-top: 40px;">
+    <div style="font-size:40px;">⚕</div>
+    <h1 style="margin:5px 0;">MS BioLab Pro</h1>
+    <p style="color:#5a7a8c; font-size:13px;">Connexion du personnel de sante</p>
+
+    <label>Identifiant</label>
+    <input type="text" id="champIdentifiant" placeholder="Votre identifiant">
+
+    <label>Mot de passe</label>
+    <input type="password" id="champMotDePasse" placeholder="Votre mot de passe">
+
+    <button onclick="seConnecter()">Se connecter</button>
+    <button class="secondaire" onclick="creerCompte()">Creer un compte</button>
+
+    <div id="messageConnexion" class="message"></div>
+  </div>
+</div>
+
+<!-- ===================== APPLICATION PRINCIPALE ===================== -->
+<div id="ecranApplication" class="cachee">
+  <div class="entete">
+    <h1>⚕ MS BioLab Pro</h1>
+    <p>Laboratoire Biomedical Martial Sali • Connecte : <span id="nomUtilisateurAffiche"></span></p>
+  </div>
+
+  <div class="menu">
+    <button id="ongletDashboard" class="actif" onclick="afficherPage('dashboard')">🏠 Accueil</button>
+    <button id="ongletPatients" onclick="afficherPage('patients')">🧑‍⚕️ Patients</button>
+    <button id="ongletStats" onclick="afficherPage('stats')">📊 Stats</button>
+  </div>
+
+  <div class="conteneur">
+
+    <!-- Page Dashboard -->
+    <div id="pageDashboard" class="carte" style="text-align:center;">
+      <div style="font-size:40px;">🏥</div>
+      <h2 id="messageBienvenue">Bienvenue</h2>
+      <p style="color:#5a7a8c;">Systeme de gestion du laboratoire biomedical</p>
+      <button class="secondaire" onclick="seDeconnecter()">Se deconnecter</button>
+    </div>
+
+    <!-- Page Patients -->
+    <div id="pagePatients" class="cachee">
+      <div class="carte">
+        <h2>Ajouter un patient</h2>
+
+        <label>Nom du patient</label>
+        <input type="text" id="champNom" placeholder="Ex : Jean Dupont">
+
+        <label>Age</label>
+        <input type="number" id="champAge" placeholder="Ex : 34">
+
+        <label>Examen realise</label>
+        <input type="text" id="champExamen" placeholder="Ex : Analyse sanguine">
+
+        <button onclick="ajouterPatient()">➕ Ajouter le patient</button>
+        <div id="messagePatient" class="message"></div>
+      </div>
+
+      <div class="carte">
+        <h2>Liste des patients</h2>
+        <table>
+          <thead>
+            <tr><th>Nom</th><th>Age</th><th>Statut</th><th>Examen</th></tr>
+          </thead>
+          <tbody id="corpsTableauPatients"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Page Statistiques -->
+    <div id="pageStats" class="cachee">
+      <div class="carte">
+        <h2>Statistiques</h2>
+        <div id="contenuStats"></div>
+        <button onclick="actualiserStatistiques()">🔄 Actualiser</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============================================================
+// Configuration Supabase - appels directs via fetch (REST API)
+// ============================================================
+const SUPABASE_URL = "https://kkpmsqjzohclombkvldo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ksoOo1GF-TYbubmM98Rf7-g_k2r4aTQI";
+const REST_URL = SUPABASE_URL + "/rest/v1";
+
+const ENTETES = {
+  "apikey": SUPABASE_KEY,
+  "Authorization": "Bearer " + SUPABASE_KEY,
+  "Content-Type": "application/json",
+};
+
+let utilisateurConnecte = null;
+
+// ============================================================
+// Connexion / creation de compte
+// ============================================================
+async function seConnecter() {
+  const identifiant = document.getElementById("champIdentifiant").value.trim();
+  const motDePasse = document.getElementById("champMotDePasse").value.trim();
+  const messageDiv = document.getElementById("messageConnexion");
+
+  if (!identifiant || !motDePasse) {
+    messageDiv.textContent = "Merci de remplir tous les champs.";
+    messageDiv.className = "message erreur";
+    return;
+  }
+
+  try {
+    const url = `${REST_URL}/utilisateurs?identifiant=eq.${encodeURIComponent(identifiant)}&mot_de_passe=eq.${encodeURIComponent(motDePasse)}&select=identifiant`;
+    const reponse = await fetch(url, { headers: ENTETES });
+
+    if (!reponse.ok) {
+      messageDiv.textContent = "Erreur de connexion (code " + reponse.status + ").";
+      messageDiv.className = "message erreur";
+      return;
+    }
+
+    const data = await reponse.json();
+
+    if (!data || data.length === 0) {
+      messageDiv.textContent = "Identifiant ou mot de passe incorrect.";
+      messageDiv.className = "message erreur";
+      return;
+    }
+
+    utilisateurConnecte = identifiant;
+    document.getElementById("ecranConnexion").classList.add("cachee");
+    document.getElementById("ecranApplication").classList.remove("cachee");
+    document.getElementById("nomUtilisateurAffiche").textContent = identifiant;
+    document.getElementById("messageBienvenue").textContent = "Bienvenue, " + identifiant;
+
+    actualiserTableauPatients();
+    actualiserStatistiques();
+  } catch (erreur) {
+    messageDiv.textContent = "Erreur reseau : " + erreur.message;
+    messageDiv.className = "message erreur";
+  }
+}
+
+async function creerCompte() {
+  const identifiant = document.getElementById("champIdentifiant").value.trim();
+  const motDePasse = document.getElementById("champMotDePasse").value.trim();
+  const messageDiv = document.getElementById("messageConnexion");
+
+  if (!identifiant || !motDePasse) {
+    messageDiv.textContent = "Merci de remplir tous les champs.";
+    messageDiv.className = "message erreur";
+    return;
+  }
+
+  try {
+    const urlVerif = `${REST_URL}/utilisateurs?identifiant=eq.${encodeURIComponent(identifiant)}&select=identifiant`;
+    const reponseVerif = await fetch(urlVerif, { headers: ENTETES });
+    const existants = await reponseVerif.json();
+
+    if (existants && existants.length > 0) {
+      messageDiv.textContent = "Cet identifiant existe deja.";
+      messageDiv.className = "message erreur";
+      return;
+    }
+
+    const reponse = await fetch(`${REST_URL}/utilisateurs`, {
+      method: "POST",
+      headers: ENTETES,
+      body: JSON.stringify({ identifiant: identifiant, mot_de_passe: motDePasse }),
+    });
+
+    if (!reponse.ok) {
+      const texteErreur = await reponse.text();
+      messageDiv.textContent = "Erreur : " + texteErreur;
+      messageDiv.className = "message erreur";
+      return;
+    }
+
+    messageDiv.textContent = "Compte cree ! Vous pouvez vous connecter.";
+    messageDiv.className = "message succes";
+  } catch (erreur) {
+    messageDiv.textContent = "Erreur reseau : " + erreur.message;
+    messageDiv.className = "message erreur";
+  }
+}
+
+function seDeconnecter() {
+  utilisateurConnecte = null;
+  document.getElementById("ecranApplication").classList.add("cachee");
+  document.getElementById("ecranConnexion").classList.remove("cachee");
+  document.getElementById("champIdentifiant").value = "";
+  document.getElementById("champMotDePasse").value = "";
+}
+
+// ============================================================
+// Navigation entre pages
+// ============================================================
+function afficherPage(nom) {
+  document.getElementById("pageDashboard").classList.add("cachee");
+  document.getElementById("pagePatients").classList.add("cachee");
+  document.getElementById("pageStats").classList.add("cachee");
+
+  document.getElementById("ongletDashboard").classList.remove("actif");
+  document.getElementById("ongletPatients").classList.remove("actif");
+  document.getElementById("ongletStats").classList.remove("actif");
+
+  if (nom === "dashboard") {
+    document.getElementById("pageDashboard").classList.remove("cachee");
+    document.getElementById("ongletDashboard").classList.add("actif");
+  } else if (nom === "patients") {
+    document.getElementById("pagePatients").classList.remove("cachee");
+    document.getElementById("ongletPatients").classList.add("actif");
+    actualiserTableauPatients();
+  } else if (nom === "stats") {
+    document.getElementById("pageStats").classList.remove("cachee");
+    document.getElementById("ongletStats").classList.add("actif");
+    actualiserStatistiques();
+  }
+}
+
+// ============================================================
+// Gestion des patients
+// ============================================================
+async function ajouterPatient() {
+  const nom = document.getElementById("champNom").value.trim();
+  const ageSaisie = document.getElementById("champAge").value.trim();
+  const examen = document.getElementById("champExamen").value.trim();
+  const messageDiv = document.getElementById("messagePatient");
+
+  if (!nom || !ageSaisie || !examen) {
+    messageDiv.textContent = "Merci de remplir tous les champs.";
+    messageDiv.className = "message erreur";
+    return;
+  }
+
+  const age = parseInt(ageSaisie);
+  if (isNaN(age)) {
+    messageDiv.textContent = "L'age doit etre un nombre entier.";
+    messageDiv.className = "message erreur";
+    return;
+  }
+
+  const statut = age >= 18 ? "Majeur" : "Mineur";
+
+  try {
+    const reponse = await fetch(`${REST_URL}/patients`, {
+      method: "POST",
+      headers: ENTETES,
+      body: JSON.stringify({ nom: nom, age: age, statut: statut, examen: examen }),
+    });
+
+    if (!reponse.ok) {
+      const texteErreur = await reponse.text();
+      messageDiv.textContent = "Erreur : " + texteErreur;
+      messageDiv.className = "message erreur";
+      return;
+    }
+
+    messageDiv.textContent = nom + " (" + statut + ") a ete enregistre avec succes.";
+    messageDiv.className = "message succes";
+
+    document.getElementById("champNom").value = "";
+    document.getElementById("champAge").value = "";
+    document.getElementById("champExamen").value = "";
+
+    actualiserTableauPatients();
+  } catch (erreur) {
+    messageDiv.textContent = "Erreur reseau : " + erreur.message;
+    messageDiv.className = "message erreur";
+  }
+}
+
+async function actualiserTableauPatients() {
+  const corps = document.getElementById("corpsTableauPatients");
+
+  try {
+    const url = `${REST_URL}/patients?select=nom,age,statut,examen&order=date_ajout.desc`;
+    const reponse = await fetch(url, { headers: ENTETES });
+    const data = await reponse.json();
+
+    corps.innerHTML = "";
+
+    if (!data) return;
+
+    data.forEach(patient => {
+      const ligne = document.createElement("tr");
+      ligne.innerHTML = `<td>${patient.nom}</td><td>${patient.age}</td><td>${patient.statut}</td><td>${patient.examen}</td>`;
+      corps.appendChild(ligne);
+    });
+  } catch (erreur) {
+    corps.innerHTML = `<tr><td colspan="4">Erreur de chargement</td></tr>`;
+  }
+}
+
+// ============================================================
+// Statistiques
+// ============================================================
+async function actualiserStatistiques() {
+  const contenu = document.getElementById("contenuStats");
+
+  try {
+    const url = `${REST_URL}/patients?select=statut,examen`;
+    const reponse = await fetch(url, { headers: ENTETES });
+    const data = await reponse.json();
+
+    if (!data) {
+      contenu.textContent = "Erreur de chargement.";
+      return;
+    }
+
+    const total = data.length;
+    const majeurs = data.filter(p => p.statut === "Majeur").length;
+    const mineurs = data.filter(p => p.statut === "Mineur").length;
+
+    const examens = {};
+    data.forEach(p => {
+      if (p.examen) examens[p.examen] = (examens[p.examen] || 0) + 1;
+    });
+
+    let html = `
+      <div class="stat-ligne"><span>Total patients</span><b>${total}</b></div>
+      <div class="stat-ligne"><span>Majeurs</span><b>${majeurs}</b></div>
+      <div class="stat-ligne"><span>Mineurs</span><b>${mineurs}</b></div>
+      <h2 style="font-size:15px; margin-top:14px;">Examens realises</h2>
+    `;
+
+    for (const [nom, count] of Object.entries(examens)) {
+      html += `<div class="stat-ligne"><span>${nom}</span><b>${count}</b></div>`;
+    }
+
+    contenu.innerHTML = html;
+  } catch (erreur) {
+    contenu.textContent = "Erreur reseau : " + erreur.message;
+  }
+}
+</script>
+
+</body>
