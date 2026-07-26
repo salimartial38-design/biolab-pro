@@ -174,24 +174,17 @@
 </div>
 
 <script>
-// ============================================================
-// Configuration Supabase - appels directs via fetch (REST API)
-// ============================================================
 const SUPABASE_URL = "https://kkpmsqjzohclombkvldo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ksoOo1GF-TYbubmM98Rf7-g_k2r4aTQI";
 const REST_URL = SUPABASE_URL + "/rest/v1";
 
 const ENTETES = {
   "apikey": SUPABASE_KEY,
-  "Authorization": "Bearer " + SUPABASE_KEY,
   "Content-Type": "application/json",
 };
 
 let utilisateurConnecte = null;
 
-// ============================================================
-// Connexion / creation de compte
-// ============================================================
 async function seConnecter() {
   const identifiant = document.getElementById("champIdentifiant").value.trim();
   const motDePasse = document.getElementById("champMotDePasse").value.trim();
@@ -286,9 +279,6 @@ function seDeconnecter() {
   document.getElementById("champMotDePasse").value = "";
 }
 
-// ============================================================
-// Navigation entre pages
-// ============================================================
 function afficherPage(nom) {
   document.getElementById("pageDashboard").classList.add("cachee");
   document.getElementById("pagePatients").classList.add("cachee");
@@ -312,9 +302,6 @@ function afficherPage(nom) {
   }
 }
 
-// ============================================================
-// Gestion des patients
-// ============================================================
 async function ajouterPatient() {
   const nom = document.getElementById("champNom").value.trim();
   const ageSaisie = document.getElementById("champAge").value.trim();
@@ -386,9 +373,6 @@ async function actualiserTableauPatients() {
   }
 }
 
-// ============================================================
-// Statistiques
-// ============================================================
 async function actualiserStatistiques() {
   const contenu = document.getElementById("contenuStats");
 
@@ -430,3 +414,4 @@ async function actualiserStatistiques() {
 </script>
 
 </body>
+</html>
